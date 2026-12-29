@@ -154,7 +154,7 @@ function wrap(handler) {
   };
 }
 
-app.use(express.json({ limit: '50kb' }));
+app.use(express.json({ limit: '50kb', type: ['application/json', 'text/plain'] }));
 app.use(express.static(path.join(__dirname, 'public'), { index: 'index.html' }));
 
 app.get('/api/menu', (req, res) => res.json({ menu: MENU }));
@@ -258,7 +258,7 @@ app.post('/api/admin/reset', requireAdmin, wrap(async (req, res) => {
   res.json({ state: state(data) });
 }));
 
-app.get('*', (req, res) => res.sendFile(path.join(__dirname, 'public', 'index.html')));
+app.get('*', (req, res) => res.redirect('/'));
 
 if (require.main === module) {
   app.listen(PORT, '0.0.0.0', () => {

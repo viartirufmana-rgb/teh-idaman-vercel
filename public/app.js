@@ -6,7 +6,8 @@ let info = { orderUrl: location.origin };
 let queueState = { tickets: [], waiting: [], nowServing: null };
 
 async function api(path, options = {}) {
-  const res = await fetch(path, { headers: { 'Content-Type': 'application/json', ...(options.headers || {}) }, ...options });
+  const { headers, ...rest } = options;
+  const res = await fetch(path, { ...rest, headers: { 'Content-Type': 'application/json', ...(headers || {}) } });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.error || 'Terjadi kesalahan.');
   return data;
