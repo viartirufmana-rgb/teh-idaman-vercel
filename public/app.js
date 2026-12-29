@@ -163,7 +163,7 @@ function renderState() {
     ? [...queueState.tickets].reverse().map((ticket) => ticketRow(ticket, true)).join('')
     : '<p class="empty">Belum ada tiket hari ini.</p>';
   document.querySelectorAll('[data-admin-cancel]').forEach((button) => {
-    button.addEventListener('click', () => adminAction('/api/admin/cancel', { code: button.dataset.adminCancel }));
+    button.addEventListener('click', () => adminAction('/api/admin-cancel', { code: button.dataset.adminCancel }));
   });
   renderTicket();
 }
@@ -226,9 +226,9 @@ document.getElementById('cancelTicket').addEventListener('click', async () => {
   const ticket = myTicket();
   if (!ticket || !confirm('Batalkan antrean ' + ticket.code + '?')) return;
   try {
-    const result = await api(`/api/tickets/${encodeURIComponent(ticket.code)}/cancel`, {
+    const result = await api('/api/cancel-ticket', {
       method: 'POST',
-      body: JSON.stringify({ token: localStorage.getItem('tehIdamanTicketToken') }),
+      body: JSON.stringify({ code: ticket.code, token: localStorage.getItem('tehIdamanTicketToken') }),
     });
     queueState = result.state;
     renderState();
@@ -251,15 +251,15 @@ async function adminAction(path, body = {}) {
   }
 }
 
-document.getElementById('callNext').addEventListener('click', () => adminAction('/api/admin/next').catch(() => {}));
-document.getElementById('completeCurrent').addEventListener('click', () => adminAction('/api/admin/complete').catch(() => {}));
+document.getElementById('callNext').addEventListener('click', () => adminAction('/api/admin-next').catch(() => {}));
+document.getElementById('completeCurrent').addEventListener('click', () => adminAction('/api/admin-complete').catch(() => {}));
 document.getElementById('resetQueue').addEventListener('click', () => {
-  if (confirm('Kosongkan semua antrean dan mulai lagi dari A-001?')) adminAction('/api/admin/reset').catch(() => {});
+  if (confirm('Kosongkan semua antrean dan mulai lagi dari A-001?')) adminAction('/api/admin-reset').catch(() => {});
 });
 document.getElementById('verifyTicket').addEventListener('click', async () => {
   const code = document.getElementById('verifyCode').value.trim().toUpperCase();
   try {
-    const result = await adminAction('/api/admin/verify', { code });
+    const result = await adminAction('/api/admin-verify', { code });
     document.getElementById('adminMessage').textContent = result.valid
       ? `Tiket ${result.ticket.code} valid — ${result.ticket.name}, ${result.ticket.menuName} × ${result.ticket.qty}, ${statusLabel[result.ticket.status]}.`
       : `Tiket ${result.ticket.code} tidak berlaku (${statusLabel[result.ticket.status]}).`;

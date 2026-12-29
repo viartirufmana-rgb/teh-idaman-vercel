@@ -202,9 +202,9 @@ app.post('/api/tickets', wrap(async (req, res) => {
   res.status(201).json({ ticket: publicTicket(ticket), token: ticket.token, state: state(data) });
 }));
 
-app.post('/api/tickets/:code/cancel', wrap(async (req, res) => {
+app.post('/api/cancel-ticket', wrap(async (req, res) => {
   const data = await loadData();
-  const ticket = data.tickets.find((t) => t.code === req.params.code);
+  const ticket = data.tickets.find((t) => t.code === String(req.body.code || ''));
   if (!ticket) return res.status(404).json({ error: 'Tiket tidak ditemukan.' });
   if (!req.body.token || req.body.token !== ticket.token) {
     return res.status(403).json({ error: 'Tiket ini bukan milik perangkat ini.' });
@@ -217,7 +217,7 @@ app.post('/api/tickets/:code/cancel', wrap(async (req, res) => {
   res.json({ ticket: publicTicket(ticket), state: state(data) });
 }));
 
-app.post('/api/admin/next', requireAdmin, wrap(async (req, res) => {
+app.post('/api/admin-next', requireAdmin, wrap(async (req, res) => {
   const data = await loadData();
   const current = data.tickets.find((t) => t.status === 'called');
   if (current) current.status = 'done';
@@ -227,7 +227,7 @@ app.post('/api/admin/next', requireAdmin, wrap(async (req, res) => {
   res.json({ called: next ? publicTicket(next) : null, state: state(data) });
 }));
 
-app.post('/api/admin/complete', requireAdmin, wrap(async (req, res) => {
+app.post('/api/admin-complete', requireAdmin, wrap(async (req, res) => {
   const data = await loadData();
   const current = data.tickets.find((t) => t.status === 'called');
   if (current) current.status = 'done';
@@ -235,7 +235,7 @@ app.post('/api/admin/complete', requireAdmin, wrap(async (req, res) => {
   res.json({ state: state(data) });
 }));
 
-app.post('/api/admin/cancel', requireAdmin, wrap(async (req, res) => {
+app.post('/api/admin-cancel', requireAdmin, wrap(async (req, res) => {
   const data = await loadData();
   const ticket = data.tickets.find((t) => t.code === String(req.body.code || ''));
   if (!ticket) return res.status(404).json({ error: 'Tiket tidak ditemukan.' });
@@ -244,7 +244,7 @@ app.post('/api/admin/cancel', requireAdmin, wrap(async (req, res) => {
   res.json({ state: state(data) });
 }));
 
-app.post('/api/admin/verify', requireAdmin, wrap(async (req, res) => {
+app.post('/api/admin-verify', requireAdmin, wrap(async (req, res) => {
   const data = await loadData();
   const code = String(req.body.code || '').trim().toUpperCase();
   const ticket = data.tickets.find((t) => t.code === code);
@@ -252,7 +252,7 @@ app.post('/api/admin/verify', requireAdmin, wrap(async (req, res) => {
   res.json({ valid: ticket.status !== 'cancelled', ticket: publicTicket(ticket) });
 }));
 
-app.post('/api/admin/reset', requireAdmin, wrap(async (req, res) => {
+app.post('/api/admin-reset', requireAdmin, wrap(async (req, res) => {
   const data = emptyData();
   await saveData(data);
   res.json({ state: state(data) });
