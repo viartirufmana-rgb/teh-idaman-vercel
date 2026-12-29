@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sistem Antrean Teh Idaman</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="hero">
+    <div>
+      <p class="eyebrow">Scan &middot; Pesan &middot; Antre</p>
+      <h1>Teh Idaman</h1>
+      <p class="sub">Sistem antrean pembelian teh. Ambil nomor, simpan tiket QR-nya, tunggu nomor kamu dipanggil.</p>
+    </div>
+    <div class="serving">
+      <span>Sedang dilayani</span>
+      <strong id="nowServing">—</strong>
+      <small id="nowServingMenu">Belum ada panggilan</small>
+    </div>
+  </header>
+
+  <nav class="tabs" aria-label="Menu utama">
+    <button class="tab active" data-tab="order">Ambil Antrean</button>
+    <button class="tab" data-tab="ticket">Tiket Saya</button>
+    <button class="tab" data-tab="board">Papan Antrean</button>
+    <button class="tab" data-tab="qr">QR Masuk</button>
+    <button class="tab" data-tab="admin">Petugas</button>
+  </nav>
+
+  <main>
+    <section id="tab-order" class="panel active">
+      <form id="orderForm">
+        <label class="field">Nama pemesan
+          <input id="customerName" maxlength="40" placeholder="Contoh: Fiarti" required>
+        </label>
+        <div id="menuList"></div>
+        <div class="grid3">
+          <label class="field">Jumlah cup
+            <input id="qty" type="number" min="1" max="20" value="1" required>
+          </label>
+          <label class="field">Level gula
+            <select id="sugar"><option>Tanpa gula</option><option>Sedikit</option><option selected>Normal</option><option>Manis</option></select>
+          </label>
+          <label class="field">Level es
+            <select id="ice"><option>Tanpa es</option><option>Sedikit</option><option selected>Normal</option><option>Banyak</option></select>
+          </label>
+        </div>
+        <div class="totalRow"><span>Total bayar</span><strong id="total">Rp0</strong></div>
+        <button class="primary" type="submit">Ambil Nomor Antrean</button>
+        <p id="orderError" class="error"></p>
+      </form>
+    </section>
+
+    <section id="tab-ticket" class="panel">
+      <div id="ticketEmpty" class="empty">Belum ada tiket di perangkat ini. Ambil nomor antrean dulu ya.</div>
+      <article id="ticketCard" class="ticket hidden">
+        <p class="eyebrow">Tiket antrean Teh Idaman</p>
+        <h2 id="ticketCode">A-000</h2>
+        <p id="ticketStatus" class="stamp">MENUNGGU</p>
+        <div id="orderNotice" class="orderNotice hidden" role="alert"></div>
+        <img id="ticketQr" alt="QR code tiket antrean">
+        <dl id="ticketDetail"></dl>
+        <p class="hint">Tunjukkan QR ini ke petugas. QR membuka link tiket kamu di website pemesanan ini.</p>
+        <button id="enableNotification" class="primary">Aktifkan Pemberitahuan</button>
+        <p id="notificationHint" class="hint">Aktifkan pemberitahuan supaya HP berbunyi dan bergetar saat pesanan dipanggil atau selesai. Halaman tiket ini jangan ditutup selama menunggu.</p>
+        <button id="cancelTicket" class="danger">Batalkan Antrean Saya</button>
+      </article>
+    </section>
+
+    <section id="tab-board" class="panel">
+      <h2>Papan Antrean</h2>
+      <div id="boardList"></div>
+    </section>
+
+    <section id="tab-qr" class="panel">
+      <article id="qrPoster" class="poster">
+        <p class="eyebrow">Teh Idaman</p>
+        <h2>Scan untuk Antre</h2>
+        <img id="entryQr" alt="QR code masuk ke website pemesanan Teh Idaman">
+        <p>1. Pindai QR dengan kamera HP<br>2. Pilih menu dan ambil nomor<br>3. Tunggu nomor kamu dipanggil</p>
+        <p id="entryUrl" class="url"></p>
+      </article>
+      <div class="actions">
+        <button id="fullscreenQr" class="primary">Tampil Layar Penuh</button>
+        <a id="downloadQr" class="button" download="qr-masuk-teh-idaman.png">Unduh QR</a>
+      </div>
+      <p class="hint">QR ini memakai alamat publik website ini, jadi HP pelanggan bisa membukanya dari jaringan apa pun.</p>
+    </section>
+
+    <section id="tab-admin" class="panel">
+      <h2>Mode Petugas</h2>
+      <label class="field">PIN petugas
+        <input id="adminPin" type="password" inputmode="numeric" placeholder="Masukkan PIN petugas">
+      </label>
+      <div class="actions">
+        <button id="callNext" class="primary">Panggil Berikutnya</button>
+        <button id="completeCurrent" class="button">Selesaikan yang Dipanggil</button>
+        <button id="resetQueue" class="danger">Kosongkan Antrean</button>
+      </div>
+      <div class="verify">
+        <input id="verifyCode" placeholder="Kode tiket, contoh A-001">
+        <button id="verifyTicket" class="button">Verifikasi Tiket</button>
+      </div>
+      <p id="adminMessage" class="hint"></p>
+      <div id="adminList"></div>
+    </section>
+  </main>
+
+  <footer>Teh Idaman &middot; antre tanpa berdesakan</footer>
+  <script src="/app.js"></script>
+</body>
+</html>
